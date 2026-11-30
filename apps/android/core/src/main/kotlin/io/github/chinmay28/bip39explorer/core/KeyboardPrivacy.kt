@@ -1,15 +1,15 @@
 package io.github.chinmay28.bip39explorer.core
 
 /**
- * What the app tells the keyboard about the page's text fields.
+ * What the app tells the keyboard about its text fields.
  *
  * Every word typed into the explorer is a BIP-39 word, and somebody exploring
  * the list may well type the words of their own phrase. A keyboard that
  * learns them — and many sync what they learn to a cloud account — would keep
  * a seed in its dictionary. So every field asks for incognito typing
  * (`IME_FLAG_NO_PERSONALIZED_LEARNING`, which Gboard and others honour) and no
- * suggestions. The page's search box already turns off spellcheck and
- * autocomplete; this is the part only the app can say.
+ * suggestions — applied to every field at once by the app's
+ * `ui/PrivateKeyboard`.
  *
  * The values are Android's, which are fixed API; the app checks them against
  * the platform's own constants when it starts.
