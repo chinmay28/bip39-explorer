@@ -5,9 +5,10 @@
     <string name="about_title">About</string>
     <string name="about_short">About</string>
     <string name="about_version">%1$s · build %2$d</string>
-    <string name="about_offline">Everything runs on this phone. The wordlist, the relation graph and every search are inside the app, and the app has no network permission: Android itself refuses it any connection.</string>
+    <string name="about_offline">The phone explorer runs entirely here. The wordlist, the relation graph and every search are inside the app, and the app has no network permission: Android itself refuses it any connection. Your own server, if you have one, opens in the phone\'s browser, never in this app.</string>
     <string name="about_safety">There is nowhere here to type a seed phrase, and there never will be. Never type a real one into anything.</string>
     <string name="about_keyboard">Your keyboard is asked not to learn the words you type in the explorer.</string>
+    <string name="about_parity">Everything the web explorer does is here too: the Map, Tree and Path views, search by spelling and by sound, the letters strip, the seven relation families and each word\'s index, hex and bits. Not in the phone explorer yet: nothing.</string>
     <string name="about_source">Source code</string>
     <string name="about_source_url">https://github.com/chinmay28/bip39-explorer</string>
     <string name="about_license">Open source under the GNU AGPL-3.0. Semantic index CC BY-SA 4.0 after ConceptNet.</string>
@@ -15,4 +16,26 @@
     <string name="dev_badge_full">Built by CM Hegday — 0x434d</string>
     <string name="dev_handle">github.com/chinmay28</string>
     <string name="no_browser">No browser to open the link with</string>
+    <string name="loading">reading the index…</string>
+
+    <!-- The first screen. -->
+    <string name="setup_intro">Where is your explorer? You can switch at any time: the screen icon in the explorer\'s top bar opens your server, and a long press on the app\'s icon offers both.</string>
+    <string name="setup_server_title">Connect to a server</string>
+    <string name="setup_server_body">Your explorer runs on another machine — the self-hosted bip39-explorer server on a Raspberry Pi, a desktop, a server. This app never touches the network (it holds no network permission at all), so it opens your server in the phone\'s browser.</string>
+    <string name="setup_address">Server address</string>
+    <string name="setup_address_hint">e.g. 192.168.1.20 or https://words.example.com</string>
+    <string name="setup_phone_title">Run on this phone</string>
+    <string name="setup_phone_body">The whole explorer runs here, natively: the 2048 words, search by spelling and by sound, the meaning map, tree and paths, and each word\'s index, hex and eleven bits. Nothing to set up, and nothing leaves the phone.</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_open_browser">Open in browser</string>
+    <string name="setup_now">Now: %1$s</string>
+    <string name="setup_version">Version %1$s</string>
+
+    <!-- Switching. -->
+    <string name="open_my_server">Open my server</string>
+    <string name="open_my_server_at">Open my server, %1$s, in the browser</string>
+    <string name="shortcut_server">My server</string>
+    <string name="shortcut_server_long">Open my server in the browser</string>
+    <string name="shortcut_phone">On this phone</string>
+    <string name="shortcut_phone_long">Run the explorer on this phone</string>
 </resources>

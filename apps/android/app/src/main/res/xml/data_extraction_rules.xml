@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nothing goes into a cloud backup or a device transfer: the app keeps no
-     data of its own, and the web view's cache is rebuilt on first launch. -->
+     data of its own; the remembered mode and server address stay on the phone. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

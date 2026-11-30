@@ -3,19 +3,19 @@ import com.android.build.api.artifact.SingleArtifact
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// The app has no server and no network: it is the explorer's single-file page
-// (dist/bip39-explorer.html, made by `npm run build:web` at the repository
-// root) packaged as an asset and served to the web view from inside the APK.
+// The app has no server and no network. "Run on this phone" is a native
+// explorer (Jetpack Compose) over the committed semantic index, which the
+// build copies into the APK's assets byte for byte; "Connect to a server"
+// hands the server's address to the phone's browser, which has a network of
+// its own. Nothing here builds or carries the web page any more.
 //
-//   -PbuildWeb=true          run `npm run build:web` first, rather than
-//                            require a page someone built already
 //   -PappVersionName=v…      the release's version (the release workflow
 //   -PappVersionCode=N       passes both; N is the commit count)
 val repoRoot = rootProject.projectDir.resolve("../..").canonicalFile
-val webPage = repoRoot.resolve("dist/bip39-explorer.html")
-val buildWeb = (findProperty("buildWeb") as String?) == "true"
+val semanticIndex = repoRoot.resolve("data/semantic-index.json")
 
 android {
     namespace = "io.github.chinmay28.bip39explorer"
@@ -33,6 +33,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
 
     buildTypes {
@@ -73,52 +74,34 @@ android {
 }
 
 /**
- * Copies the single-file page into the APK's assets as web/index.html, and
- * fails loudly when there is none: an APK without the page would install and
- * show nothing at all.
+ * Copies the committed semantic index into the APK's assets, unchanged: the
+ * same bytes the web bundle inlines, so the phone and the page read one
+ * graph. Fails loudly when it is missing — an APK without it would open on
+ * nothing.
  */
-abstract class BundleWebPage : DefaultTask() {
+abstract class BundleIndex : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
-    abstract val page: ConfigurableFileCollection
+    abstract val index: ConfigurableFileCollection
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
     @TaskAction
     fun copy() {
-        val source = page.singleFile
-        if (!source.isFile) {
-            throw GradleException(
-                "no web page at $source — run `npm install && npm run build:web` at the " +
-                    "repository root first, or pass -PbuildWeb=true",
-            )
-        }
-        val html = source.readText()
-        // The page must be whole: bundle-single.mjs inlines every script and
-        // stylesheet, and anything still referenced would be a request the
-        // app has no permission to make.
-        if (Regex("""<(script|link)[^>]*\s(src|href)="(?!data:)""").containsMatchIn(html)) {
-            throw GradleException("$source still references a file outside itself; rebuild it with npm run build:web")
-        }
-        val out = outputDir.get().asFile.resolve("web")
+        val source = index.singleFile
+        if (!source.isFile) throw GradleException("no semantic index at $source")
+        val out = outputDir.get().asFile
         out.deleteRecursively()
         out.mkdirs()
-        source.copyTo(out.resolve("index.html"), overwrite = true)
+        source.copyTo(out.resolve("semantic-index.json"), overwrite = true)
     }
 }
 
-val npmBuildWeb = tasks.register<Exec>("npmBuildWeb") {
-    description = "Builds the web client and its single-file page (npm run build:web)"
-    workingDir = repoRoot
-    commandLine("npm", "run", "build:web")
-}
-
-val bundleWebPage = tasks.register<BundleWebPage>("bundleWebPage") {
-    description = "Packages dist/bip39-explorer.html as the app's page"
-    page.from(webPage)
-    outputDir.set(layout.buildDirectory.dir("generated/webPage"))
-    if (buildWeb) dependsOn(npmBuildWeb)
+val bundleIndex = tasks.register<BundleIndex>("bundleIndex") {
+    description = "Packages data/semantic-index.json as an asset"
+    index.from(semanticIndex)
+    outputDir.set(layout.buildDirectory.dir("generated/semanticIndex"))
 }
 
 /**
@@ -154,7 +137,7 @@ abstract class CheckPermissions : DefaultTask() {
 
 androidComponents {
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(bundleWebPage, BundleWebPage::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(bundleIndex, BundleIndex::outputDir)
 
         val name = variant.name.replaceFirstChar { it.uppercase() }
         val check = tasks.register<CheckPermissions>("check${name}Permissions") {
@@ -172,6 +155,13 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.webkit:webkit:1.12.1")
     implementation("com.google.android.material:material:1.12.0")
+
+    // The native explorer ("Run on this phone").
+    implementation(platform("androidx.compose:compose-bom:2024.10.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.navigation:navigation-compose:2.8.3")
 }

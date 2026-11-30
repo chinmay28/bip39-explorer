@@ -14,9 +14,9 @@
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 
-    <!-- allowBackup off: the app keeps nothing worth restoring, and what the
-         web view does keep (its cache of the page) is better rebuilt than
-         carried into somebody's cloud backup. -->
+    <!-- allowBackup off: the app keeps nothing worth restoring — the phone
+         explorer has no data of its own, and the remembered mode and server
+         address are not worth carrying into somebody's cloud backup. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -25,18 +25,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Bip39">
 
-        <!-- The page is the app's own; there is nothing for Safe Browsing to
-             check, and no usage metrics leave on its behalf. -->
-        <meta-data
-            android:name="android.webkit.WebView.EnableSafeBrowsing"
-            android:value="false" />
-        <meta-data
-            android:name="android.webkit.WebView.MetricsOptOut"
-            android:value="true" />
-
-        <!-- fontScale is handled in place (the web view's text zoom follows
-             it); uiMode is not, so a dark-mode switch recreates the activity
-             and the web view reads the new theme. -->
+        <!-- The first screen and the native explorer (Compose), which follow
+             size and font-scale changes in place; uiMode is not handled, so a
+             dark-mode switch recreates the activity in the new theme. The
+             explorer's state is saved across it. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|fontScale"
@@ -52,8 +44,8 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- Exported for the launcher shortcut; it shows the version and the
-             developer badge and does nothing else. -->
+        <!-- Exported for the launcher shortcut; it shows the version, what the
+             app does and does not do, and the developer badge. -->
         <activity
             android:name=".AboutActivity"
             android:exported="true"
