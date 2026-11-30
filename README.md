@@ -31,8 +31,8 @@ npm run build          # client → single-file bundle → embed → static Go b
 | `dist/bip39-explorer.html` | **One file, ~1 MB.** The whole app inlined — put it on a USB stick, mail it, open it from `file://` on a machine with no network at all. |
 | `server/bin/bip39-explorer` | A static binary with the PWA embedded. No runtime dependencies. |
 
-The Android app (`apps/android`, [guide](docs/android.md)) packages the
-single-file page.
+The Android app (`apps/android`, [guide](docs/android.md)) is a native
+explorer over the same committed index.
 
 ### Quick start on Linux (Ubuntu / Raspberry Pi)
 
@@ -162,8 +162,12 @@ field is 16 px so iOS does not zoom on focus.
 
 ## On Android
 
-**BIP-39 Explorer for Android** carries the single-file page inside the APK
-and has no network permission at all — no server, no setup. Install
+**BIP-39 Explorer for Android** opens on two choices. **Run on this phone** is
+a native explorer (Kotlin, Jetpack Compose) — Map, Tree, Path, search by
+spelling and by sound, the relation families and each word's bits — over the
+committed index, which the APK carries. **Connect to a server** opens your
+self-hosted explorer in the phone's browser: the app itself has no network
+permission at all, so it never connects to anything. Install
 [`bip39-explorer.apk`](https://github.com/chinmay28/bip39-explorer/releases/latest/download/bip39-explorer.apk)
 from the latest release; see the [guide](docs/android.md) and how it is
 [built](apps/android/README.md).
@@ -173,7 +177,7 @@ from the latest release; see the [guide](docs/android.md) and how it is
 ```
 bip39-explorer/
 ├── apps/web/          # @bip39-explorer/web — the PWA (Vite + React + TS)
-├── apps/android/      # the Android app: the page in a web view, from the APK
+├── apps/android/      # the Android app: a native explorer, no network permission
 ├── server/            # the Go binary that serves it; no database, no API
 ├── tools/             # the Python pipeline that generates the semantic index
 ├── data/              # the wordlist and the committed index

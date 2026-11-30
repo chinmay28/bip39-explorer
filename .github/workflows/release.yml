@@ -124,8 +124,8 @@ jobs:
           echo "ANDROID_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
           echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
 
-      # The phone app, stamped with this release's version and carrying the
-      # page built above. Attached under a name that never changes, so
+      # The phone app, stamped with this release's version: the native
+      # explorer over the committed index (it carries no web page). Attached under a name that never changes, so
       # .../releases/latest/download/bip39-explorer.apk always works.
       - name: Build bip39-explorer.apk
         if: steps.notes.outputs.release == 'true'

@@ -1,34 +1,28 @@
 name: BIP-39 Explorer (Android app)
 
 # Builds the phone app and runs its tests whenever it changes, or anything it
-# packages does: the APK carries the single-file page, built from apps/web
-# and data/, so a change to the client is a change to the app. The page
-# bridge's contract with the web client is tested in
-# apps/web/src/lib/nativeApp.bridge.test.ts.
+# is held to: the APK carries data/semantic-index.json, and :core's contract
+# tests read the wordlist, the index and the web's stylesheet (the relation
+# hues) and port apps/web/src/lib/{letters,graph}.ts case for case — so a
+# change to the web engine or its tokens is a change the app must follow.
 
 on:
   pull_request:
     paths:
       - "apps/android/**"
-      - "apps/web/**"
+      - "apps/web/src/lib/**"
+      - "apps/web/src/styles.css"
       - "data/**"
-      - "scripts/bundle-single.mjs"
-      - "scripts/version.mjs"
       - "server/cmd/bip39-icons/**"
-      - "package.json"
-      - "package-lock.json"
       - ".github/workflows/android.yml"
   push:
     branches: [main]
     paths:
       - "apps/android/**"
-      - "apps/web/**"
+      - "apps/web/src/lib/**"
+      - "apps/web/src/styles.css"
       - "data/**"
-      - "scripts/bundle-single.mjs"
-      - "scripts/version.mjs"
       - "server/cmd/bip39-icons/**"
-      - "package.json"
-      - "package-lock.json"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -45,11 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # the page shows its version, whose patch is the commit count
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+          fetch-depth: 0
 
       - uses: actions/setup-go@v5
         with:
@@ -62,19 +52,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # The page the APK carries, built first: the Gradle build refuses to
-      # package an app without it.
-      - name: Build the web page
-        working-directory: .
-        run: npm ci && npm run build:web
-
       # The launcher icons are derived from the web app's icon; a stale or
       # hand-edited one fails here.
       - name: Icons match their source
         working-directory: server
         run: go test -count=1 ./cmd/bip39-icons/
 
-      # Everything the app decides, as plain JVM tests.
+      # Everything the app decides, as plain JVM tests — the ported engine
+      # among them, against the repository's own wordlist, index and tokens.
       - name: Unit tests
         run: ./gradlew --no-daemon :core:test
 
@@ -85,13 +70,14 @@ jobs:
       - name: Build
         run: ./gradlew --no-daemon :app:assembleRelease
 
-      # The two things the APK must get right: it carries the page, and it
+      # The two things the APK must get right: it carries the index, and it
       # holds no permission — INTERNET above all. The build checks the merged
       # manifest already; this checks what actually shipped.
       - name: Check the APK
         run: |
           apk=$(ls app/build/outputs/apk/release/*.apk)
-          unzip -l "$apk" | grep -q "assets/web/index.html" || { echo "no assets/web/index.html in $apk" >&2; exit 1; }
+          unzip -l "$apk" | grep -q "assets/semantic-index.json" || { echo "no assets/semantic-index.json in $apk" >&2; exit 1; }
+          if unzip -l "$apk" | grep -q "assets/web/"; then echo "$apk still carries a web page" >&2; exit 1; fi
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           perms=$("$aapt2" dump permissions "$apk" | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" \
             | grep -v '\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$' || true)
@@ -100,7 +86,7 @@ jobs:
             echo "$perms" >&2
             exit 1
           fi
-          echo "page present; no permissions requested"
+          echo "index present; no permissions requested"
 
       - uses: actions/upload-artifact@v4
         with:

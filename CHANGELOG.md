@@ -12,6 +12,31 @@ builds a different version, and skips a push to `main` that names none. Work
 not yet released sits under `## Unreleased`, which never matches a version;
 rename it to the version when cutting the release.
 
+## v2026.11.13
+
+### Android: run on this phone, natively — or open your server
+
+The app now opens on SAND Vault's two-card first screen.
+
+- **Run on this phone** is a native explorer (Kotlin, Jetpack Compose) in
+  place of the embedded web page: the same screens and colours as the web app
+  — search by spelling and by sound, the trail, Map, Tree and Path, the word
+  card with its index, hex and eleven bits, the letters-and-sound strip, the
+  seven relation families — light or dark with the system. It reads the same
+  committed index, carried in the APK, through a rule-for-rule Kotlin port of
+  the web engine whose tests are the web's own cases.
+- **Connect to a server** opens your self-hosted explorer in the phone's
+  browser. The app still holds **no network permission at all**, so it never
+  connects to the server itself; it hands the address over, as a link would.
+- Switching is one tap: *Open my server* in the explorer's top bar (it asks
+  for the address only the first time), the other card on the first screen,
+  or the new **My server** / **On this phone** launcher shortcuts. The address
+  is remembered across switches.
+- Every field still asks the keyboard for incognito typing with no
+  suggestions; there is still nowhere to type a phrase.
+- The APK no longer carries the web page, a web view or its bridge; the web
+  app's in-app ⓘ hook is gone with it.
+
 ## v2026.11.11
 
 **Downloads:** `bip39-explorer-<version>-linux-arm64` and `-linux-amd64` (the

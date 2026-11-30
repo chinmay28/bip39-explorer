@@ -9,16 +9,19 @@ app with no server logic**: the Go binary serves static files, and the client
 carries the whole dataset.
 
 - `apps/web` (`@bip39-explorer/web`) — the PWA (Vite + React + TypeScript).
-  All the behaviour lives here.
+  All the behaviour lives here (the Android phone explorer carries a tested
+  port of it — see "The engine is pure").
 - `server/` — a static Go binary with the PWA embedded. No database, no API,
   no state.
 - `tools/` — the Python pipeline that generates `data/semantic-index.json`.
   Run offline, output committed.
 - `data/` — the wordlist and the generated index.
-- `apps/android` — BIP-39 Explorer for Android: the single-file page
-  (`dist/bip39-explorer.html`) packaged in the APK and served to a web view by
-  WebViewAssetLoader. `:core` (plain Kotlin, JVM-tested) decides, `:app` is
-  glue. See `apps/android/README.md`.
+- `apps/android` — BIP-39 Explorer for Android: a two-card first screen.
+  *Run on this phone* is a native Kotlin/Compose explorer over
+  `data/semantic-index.json` (copied into the APK's assets); *Connect to a
+  server* hands the typed address to the phone's browser. No web view, no
+  page in the APK. `:core` (plain Kotlin, JVM-tested) decides and holds the
+  ported engine, `:app` is glue. See `apps/android/README.md`.
 
 ## Commands
 
@@ -31,8 +34,7 @@ npm run dev        # http://localhost:5173
 npm run icons      # regenerate the Android icons from apps/web/public/icon-512.png
 ```
 
-Android (JDK 17+, Android SDK; build the page first with `npm run build:web`,
-or pass `-PbuildWeb=true`):
+Android (JDK 17+, Android SDK; nothing from the web build is needed):
 
 ```bash
 cd apps/android && ./gradlew :core:test :app:lintDebug :app:assembleRelease
@@ -58,6 +60,12 @@ INTERNET above all**. `check<Variant>Permissions` fails the Gradle build if
 the merged manifest requests anything, and CI checks the APK again. Don't add
 a permission, a share target, or anything that accepts pasted text.
 
+That holds for *Connect to a server* too: the app never opens the server
+itself (that would need INTERNET). It checks the typed address
+(`core/ServerAddress`: http/https, a host, no whitespace — never a row of
+words) and hands it to the phone's browser with an explicit `ACTION_VIEW`,
+which needs no permission. Don't "fix" this with a web view or discovery.
+
 ## Two kinds of knowing, kept apart
 
 - **Meaning** comes from the committed graph — expensive, external, generated
@@ -74,6 +82,15 @@ The UI keeps them visually separate on purpose. Don't merge them.
 return values. That is what lets `graph.test.ts` exercise the traversal rules
 against a ten-word fixture you can reason about by hand, instead of the real
 28,000-edge index. Keep new logic there rather than in components.
+
+**The one other implementation** is the Android phone explorer's: the engine
+is ported rule for rule into `apps/android/core` (`Graphs`, `Letters`, `Tree`,
+`Orbit`, `PathQuery`, `Bits`, `Relations`), and the web's tests are ported
+case for case as JUnit (`GraphTest` on the same ten-word fixture,
+`LettersTest` over `data/english.txt`); `WebTokensTest` reads
+`apps/web/src/styles.css` so the seven relation hues cannot drift. Change a
+rule in `graph.ts`, `letters.ts`, `Tree.tsx`, `Orbit.tsx`'s layout or a colour
+token, and change the Kotlin port and its test in the same commit.
 
 ## Regenerating the index
 

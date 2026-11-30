@@ -1,7 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Long-press the icon: the About screen (version, developer badge). The
-     page offers the same from its header, inside the app only. -->
+<!-- Long-press the icon: switch modes in one tap — your server (opened in the
+     browser, or asked for if none is remembered) or the explorer on this
+     phone — and the About screen (version, developer badge). -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="server"
+        android:shortcutLongLabel="@string/shortcut_server_long"
+        android:shortcutShortLabel="@string/shortcut_server">
+        <intent
+            android:action="io.github.chinmay28.bip39explorer.OPEN_SERVER"
+            android:targetClass="io.github.chinmay28.bip39explorer.MainActivity"
+            android:targetPackage="io.github.chinmay28.bip39explorer" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="phone"
+        android:shortcutLongLabel="@string/shortcut_phone_long"
+        android:shortcutShortLabel="@string/shortcut_phone">
+        <intent
+            android:action="io.github.chinmay28.bip39explorer.RUN_ON_PHONE"
+            android:targetClass="io.github.chinmay28.bip39explorer.MainActivity"
+            android:targetPackage="io.github.chinmay28.bip39explorer" />
+    </shortcut>
     <shortcut
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"

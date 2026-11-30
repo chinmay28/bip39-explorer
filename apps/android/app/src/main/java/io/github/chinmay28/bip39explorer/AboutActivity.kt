@@ -11,12 +11,12 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.appbar.MaterialToolbar
 
 /**
- * The app's one native screen: name, version, what the app does and does
+ * The About screen: name, version, what the app does and does
  * not do, and the developer badge — tapped, it is thrown up full screen for
  * three seconds ([DevFlash]), as it is in the page's header.
  *
- * Reached from the launcher shortcut and, inside the app, from the page's
- * About button (window.bip39explorerApp.about()).
+ * Reached from the launcher shortcut and from the ⓘ in the phone
+ * explorer's top bar.
  */
 class AboutActivity : AppCompatActivity() {
     private lateinit var flash: DevFlash
@@ -39,7 +39,7 @@ class AboutActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.version).text =
             getString(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
         findViewById<View>(R.id.source).setOnClickListener {
-            openInBrowser(this, getString(R.string.about_source_url))
+            openInBrowser(getString(R.string.about_source_url))
         }
 
         flash = DevFlash(
