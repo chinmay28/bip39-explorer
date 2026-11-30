@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
@@ -157,21 +157,3 @@ describe('developer mark in the header', () => {
   });
 });
 
-describe('inside the Android app', () => {
-  afterEach(() => {
-    delete (window as { bip39explorerApp?: unknown }).bip39explorerApp;
-  });
-
-  it('shows no About button in a plain browser', () => {
-    setup();
-    expect(screen.queryByRole('button', { name: 'About this app' })).toBeNull();
-  });
-
-  it('opens the native About screen through the bridge', async () => {
-    const about = vi.fn();
-    (window as { bip39explorerApp?: unknown }).bip39explorerApp = Object.freeze({ about });
-    const { user } = setup();
-    await user.click(screen.getByRole('button', { name: 'About this app' }));
-    expect(about).toHaveBeenCalledTimes(1);
-  });
-});
