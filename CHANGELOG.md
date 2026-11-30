@@ -12,7 +12,7 @@ builds a different version, and skips a push to `main` that names none. Work
 not yet released sits under `## Unreleased`, which never matches a version;
 rename it to the version when cutting the release.
 
-## Unreleased
+## v2026.11.13
 
 ### Android: run on this phone, natively — or open your server
 
